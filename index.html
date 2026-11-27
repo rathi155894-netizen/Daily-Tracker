@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBSE Class 12 PCM Daily Study Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons for crisp UI icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for horizontal tabs on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth strike-through animation */
+        .task-text {
+            position: relative;
+            transition: color 0.25s ease;
+        }
+        .task-completed {
+            color: #94a3b8;
+            text-decoration: line-through;
+        }
+        /* Custom subtle checkbox transition */
+        .checkbox-pop {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .checkbox-pop:active {
+            transform: scale(0.88);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Top Header & Overall Progress -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-indigo-600 text-white p-1.5 rounded-lg flex items-center justify-center shadow-sm">
+                            <i class="ph-bold ph-graduation-cap text-xl"></i>
+                        </span>
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">CBSE Class 12 Study Tracker</h1>
+                    </div>
+                    <!-- Interactive Date Selector & Quick Day Navigation -->
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                        <button
+                            type="button"
+                            onclick="changeSelectedDate(-1)"
+                            title="Previous Day"
+                            class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+                        >
+                            <i class="ph-bold ph-caret-left text-xs"></i>
+                        </button>
+
+                        <button
+                            id="date-picker-trigger"
+                            type="button"
+                            onclick="openYearCalendarModal()"
+                            title="Open Full-Year Study Calendar"
+                            class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 text-slate-800 border border-indigo-200/70 transition-all cursor-pointer shadow-2xs"
+                        >
+                            <i class="ph-fill ph-calendar-blank text-indigo-600 text-base group-hover:scale-110 transition-transform"></i>
+                            <span id="current-date-text" class="text-xs sm:text-sm font-semibold text-slate-800">Loading date...</span>
+                            <span id="date-status-badge" class="hidden text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-indigo-600 text-white">Today</span>
+                            <i class="ph-bold ph-caret-down text-xs text-indigo-500"></i>
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="changeSelectedDate(1)"
+                            title="Next Day"
+                            class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+                        >
+                            <i class="ph-bold ph-caret-right text-xs"></i>
+                        </button>
+
+                        <button
+                            id="jump-today-btn"
+                            type="button"
+                            onclick="jumpToToday()"
+                            class="hidden ml-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-50 border border-indigo-200 transition-colors cursor-pointer"
+                        >
+                            Today
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Overall Daily Progress Card -->
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 sm:min-w-[230px]">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                        <span>Overall Daily Goal</span>
+                        <span id="overall-stats" class="text-indigo-600 font-bold">0/0 (0%)</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                        <div id="overall-progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+
+        <!-- Subject Tabs Navigation Bar -->
+        <section aria-label="Subjects">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                <div id="subject-tabs-container" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 flex-1">
+                    <!-- Dynamic Subject Tabs injected here -->
+                </div>
+                <button onclick="openAddSubjectModal()" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 active:scale-95 transition-all border border-indigo-200/60 shadow-xs">
+                    <i class="ph-bold ph-plus"></i>
+                    <span>Add Subject</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Active Subject Dashboard Card -->
+        <section id="active-subject-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all">
+            <!-- Subject Header & Progress -->
+            <div id="subject-banner" class="p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-indigo-50/60 to-white">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <span id="subject-dot" class="w-3.5 h-3.5 rounded-full bg-indigo-600 shadow-xs"></span>
+                            <h2 id="active-subject-title" class="text-xl sm:text-2xl font-bold text-slate-900">Physics</h2>
+                            <span id="subject-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0 tasks</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Stay consistent! Tick off your targets as you finish them.</p>
+                    </div>
+
+                    <!-- Subject Action Buttons -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetSubjectTicks()" title="Uncheck all tasks for a new day" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition-colors">
+                            <i class="ph ph-arrow-counter-clockwise text-sm"></i>
+                            <span>Reset Ticks</span>
+                        </button>
+                        <button onclick="clearCompletedTasks()" title="Remove completed tasks" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition-colors">
+                            <i class="ph ph-broom text-sm"></i>
+                            <span>Clear Done</span>
+                        </button>
+                        <button id="delete-subject-btn" onclick="promptDeleteSubject()" title="Delete this subject tab" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50/70 hover:bg-rose-100 border border-rose-200/60 transition-colors">
+                            <i class="ph ph-trash text-sm"></i>
+                            <span class="hidden sm:inline">Delete Tab</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Subject Specific Progress Bar -->
+                <div class="mt-5">
+                    <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                        <span class="text-slate-600">Subject Completion</span>
+                        <span id="subject-progress-text" class="text-indigo-600 font-bold">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200/80 rounded-full h-2.5 overflow-hidden">
+                        <div id="subject-progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Task Form -->
+            <div class="p-4 sm:p-6 bg-slate-50/60 border-b border-slate-100">
+                <form id="add-task-form" onsubmit="handleAddTask(event)" class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="flex-1 relative">
+                        <input
+                            type="text"
+                            id="new-task-input"
+                            placeholder="Add a study task (e.g., Solve NCERT Ch-1 Exercises)..."
+                            class="w-full pl-4 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all"
+                            required
+                        >
+                    </div>
+                    <div class="flex gap-2">
+                        <select
+                            id="new-task-tag"
+                            aria-label="Study Category Tag"
+                            class="px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 cursor-pointer"
+                        >
+                            <option value="NCERT">NCERT</option>
+                            <option value="PYQs">PYQs</option>
+                            <option value="Numericals">Numericals</option>
+                            <option value="Revision">Revision</option>
+                            <option value="Mock Test">Mock Test</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <button
+                            type="submit"
+                            id="add-task-submit-btn"
+                            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-sm font-semibold shadow-xs transition-all cursor-pointer"
+                        >
+                            <i class="ph-bold ph-plus"></i>
+                            <span>Add Task</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Task List Container -->
+            <div class="p-4 sm:p-6">
+                <ul id="task-list" class="space-y-2.5">
+                    <!-- Dynamic Tasks injected here -->
+                </ul>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden py-10 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i class="ph ph-notebook text-3xl"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-700">No study tasks for this date</h3>
+                    <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Add your NCERT chapters, numericals, or PYQ targets above, or quickly import a routine below.</p>
+                    <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                        <button
+                            type="button"
+                            onclick="copyYesterdayTasks()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80 transition-colors cursor-pointer"
+                        >
+                            <i class="ph-bold ph-copy"></i>
+                            <span>Copy Yesterday's Tasks</span>
+                        </button>
+                        <button
+                            type="button"
+                            onclick="loadSampleRoutineForDate()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer"
+                        >
+                            <i class="ph-bold ph-sparkle"></i>
+                            <span>Load Default PCM Routine</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+        Your progress is automatically saved in your browser on this device. Keep grinding for Boards!
+    </footer>
+
+    <!-- MODAL 1: Add New Subject Modal -->
+    <div id="add-subject-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 transform transition-all" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">Add New Subject</h3>
+                <button onclick="closeAddSubjectModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddSubject(event)" class="space-y-4">
+                <div>
+                    <label for="subject-name-input" class="block text-sm font-medium text-slate-700 mb-1.5">Subject Name</label>
+                    <input
+                        type="text"
+                        id="subject-name-input"
+                        placeholder="e.g., English Core, Computer Science, Physical Ed."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                        maxlength="28"
+                        required
+                    >
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Choose Accent Color</label>
+                    <div id="color-picker-options" class="flex flex-wrap gap-2.5">
+                        <!-- Color radio buttons injected via JS -->
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeAddSubjectModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors">Create Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Custom Confirmation Modal (Replaces window.confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-6" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-warning text-xl"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Delete Subject?</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed mb-5">
+                Are you sure you want to delete this subject and all of its tasks? This action cannot be undone.
+            </p>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">Cancel</button>
+                <button id="confirm-action-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-colors">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Full-Year Study Progress Calendar -->
+    <div id="year-calendar-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+                        <i class="ph-bold ph-calendar text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Yearly Study Consistency Tracker</h3>
+                        <p class="text-xs text-slate-500">Click any date to inspect or edit that day's PCM tasks</p>
+                    </div>
+                </div>
+
+                <!-- Year Switcher & Close -->
+                <div class="flex items-center gap-2">
+                    <div class="inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-2xs">
+                        <button type="button" onclick="changeCalendarYear(-1)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer" title="Previous Year">
+                            <i class="ph-bold ph-caret-left text-sm"></i>
+                        </button>
+                        <span id="calendar-year-label" class="px-3 text-sm font-bold text-slate-800 select-none">2026</span>
+                        <button type="button" onclick="changeCalendarYear(1)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer" title="Next Year">
+                            <i class="ph-bold ph-caret-right text-sm"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="closeYearCalendarModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer" title="Close Calendar">
+                        <i class="ph-bold ph-x text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Color Legend & Yearly Summary -->
+            <div class="px-5 py-3 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-3 sm:gap-5 font-medium text-slate-600">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded-md bg-emerald-500 inline-block shadow-2xs"></span>
+                        All Completed (100%)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded-md bg-amber-400 inline-block shadow-2xs"></span>
+                        Partially Done (Pending)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded-md bg-rose-500 inline-block shadow-2xs"></span>
+                        None Completed (0%)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-200 inline-block"></span>
+                        No Tasks
+                    </span>
+                </div>
+                <div id="yearly-summary-stats" class="font-semibold text-slate-500">
+                    0 Green Days
+                </div>
+            </div>
+
+            <!-- 12-Month Grid Container -->
+            <div id="year-calendar-grid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 bg-slate-50/50">
+                <!-- 12 Months injected dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+            <i class="ph-fill ph-check-circle text-emerald-400 text-lg"></i>
+            <span id="toast-message">Saved!</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. CONFIGURATION & COLOR THEMES
+        // ==========================================
+        const STORAGE_KEY = 'cbse_pcm_study_tracker_v2';
+        const LEGACY_STORAGE_KEY = 'cbse_pcm_study_tracker_v1';
+
+        const SUBJECT_THEMES = {
+            blue: {
+                name: 'Blue',
+                dot: 'bg-blue-600',
+                tabActive: 'bg-blue-600 text-white shadow-sm',
+                banner: 'from-blue-50/70 to-white',
+                badge: 'bg-blue-100 text-blue-700',
+                text: 'text-blue-600',
+                bar: 'bg-blue-600',
+                btn: 'bg-blue-600 hover:bg-blue-700',
+                ring: 'focus:ring-blue-500/30 focus:border-blue-500'
+            },
+            emerald: {
+                name: 'Emerald',
+                dot: 'bg-emerald-600',
+                tabActive: 'bg-emerald-600 text-white shadow-sm',
+                banner: 'from-emerald-50/70 to-white',
+                badge: 'bg-emerald-100 text-emerald-700',
+                text: 'text-emerald-600',
+                bar: 'bg-emerald-600',
+                btn: 'bg-emerald-600 hover:bg-emerald-700',
+                ring: 'focus:ring-emerald-500/30 focus:border-emerald-500'
+            },
+            indigo: {
+                name: 'Indigo',
+                dot: 'bg-indigo-600',
+                tabActive: 'bg-indigo-600 text-white shadow-sm',
+                banner: 'from-indigo-50/70 to-white',
+                badge: 'bg-indigo-100 text-indigo-700',
+                text: 'text-indigo-600',
+                bar: 'bg-indigo-600',
+                btn: 'bg-indigo-600 hover:bg-indigo-700',
+                ring: 'focus:ring-indigo-500/30 focus:border-indigo-500'
+            },
+            amber: {
+                name: 'Amber',
+                dot: 'bg-amber-500',
+                tabActive: 'bg-amber-600 text-white shadow-sm',
+                banner: 'from-amber-50/70 to-white',
+                badge: 'bg-amber-100 text-amber-800',
+                text: 'text-amber-600',
+                bar: 'bg-amber-500',
+                btn: 'bg-amber-600 hover:bg-amber-700',
+                ring: 'focus:ring-amber-500/30 focus:border-amber-500'
+            },
+            purple: {
+                name: 'Purple',
+                dot: 'bg-purple-600',
+                tabActive: 'bg-purple-600 text-white shadow-sm',
+                banner: 'from-purple-50/70 to-white',
+                badge: 'bg-purple-100 text-purple-700',
+                text: 'text-purple-600',
+                bar: 'bg-purple-600',
+                btn: 'bg-purple-600 hover:bg-purple-700',
+                ring: 'focus:ring-purple-500/30 focus:border-purple-500'
+            },
+            rose: {
+                name: 'Rose',
+                dot: 'bg-rose-600',
+                tabActive: 'bg-rose-600 text-white shadow-sm',
+                banner: 'from-rose-50/70 to-white',
+                badge: 'bg-rose-100 text-rose-700',
+                text: 'text-rose-600',
+                bar: 'bg-rose-600',
+                btn: 'bg-rose-600 hover:bg-rose-700',
+                ring: 'focus:ring-rose-500/30 focus:border-rose-500'
+            }
+        };
+
+        const TAG_STYLES = {
+            'NCERT': 'bg-sky-50 text-sky-700 border-sky-200',
+            'PYQs': 'bg-purple-50 text-purple-700 border-purple-200',
+            'Numericals': 'bg-amber-50 text-amber-700 border-amber-200',
+            'Revision': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'Mock Test': 'bg-rose-50 text-rose-700 border-rose-200',
+            'Other': 'bg-slate-100 text-slate-700 border-slate-200'
+        };
+
+        // ==========================================
+        // 2. DATE HELPERS & SAMPLE DATA
+        // ==========================================
+        function getTodayStr() {
+            const d = new Date();
+            return formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
+        }
+
+        function formatDateKey(year, monthIndex, day) {
+            const m = String(monthIndex + 1).padStart(2, '0');
+            const d = String(day).padStart(2, '0');
+            return `${year}-${m}-${d}`;
+        }
+
+        function parseDateKey(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        const DEFAULT_SUBJECTS = [
+            { id: 'subj-physics', name: 'Physics', color: 'blue' },
+            { id: 'subj-chemistry', name: 'Chemistry', color: 'emerald' },
+            { id: 'subj-maths', name: 'Maths', color: 'indigo' }
+        ];
+
+        function createSampleTasksMap() {
+            return {
+                'subj-physics': [
+                    { id: 't-' + Math.random().toString(36).slice(2, 8), text: 'Solve NCERT Electrostatics & Gauss Law numericals', tag: 'Numericals', completed: true },
+                    { id: 't-' + Math.random().toString(36).slice(2, 8), text: 'Derive Magnetic Field on axis of circular current loop', tag: 'Revision', completed: false },
+                    { id: 't-' + Math.random().toString(36).slice(2, 8), text: 'Practice Ray Optics last 5 years CBSE PYQs', tag: 'PYQs', completed: false }
+                ],
+                'subj-chemistry': [
+                    { id: 't-' + Math.random().toString(36).slice(2, 8), text: 'Revise Aldehydes, Ketones & Carboxylic Acids named reactions', tag: 'Revision', completed: true },
+                    { id: 't-' + Math.random().toString(36).slice(2, 8), text: 'Solve Electrochemistry Nernst equation NCERT back exercises', tag: 'NCERT', completed: false },
+                    { id: 't-' + Math.random().toString(36).slice(2, 8), text: 'Memorize d- and f-Block trends & KMnO4 / K2Cr2O7 reactions', tag: 'Other', completed: false }
+                ],
+                'subj-maths': [
+                    { id: 't-' + Math.random().toString(36).slice(2, 8), text: 'Solve NCERT Exercise 7.11 (Definite Integrals properties)', tag: 'NCERT', completed: false },
+                    { id: 't-' + Math.random().toString(36).slice(2, 8), text: 'Practice 3D Geometry shortest distance between skew lines', tag: 'PYQs', completed: false },
+                    { id: 't-' + Math.random().toString(36).slice(2, 8), text: 'Complete Vector Algebra miscellaneous examples', tag: 'Revision', completed: true }
+                ]
+            };
+        }
+
+        // Application State
+        let selectedDate = getTodayStr();
+        let calendarViewYear = parseDateKey(selectedDate).getFullYear();
+        let appState = loadState();
+        let editingTaskId = null;
+        let selectedNewColor = 'purple';
+        let pendingConfirmCallback = null;
+
+        // ==========================================
+        // 3. PERSISTENCE & INITIALIZATION
+        // ==========================================
+        function loadState() {
+            const today = getTodayStr();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.subjects) && parsed.subjects.length > 0 && parsed.tasksByDate) {
+                        return parsed;
+                    }
+                }
+
+                // Migrate legacy v1 data into today's date if present
+                const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (legacyRaw) {
+                    const legacy = JSON.parse(legacyRaw);
+                    if (legacy && Array.isArray(legacy.subjects) && legacy.subjects.length > 0) {
+                        const migratedSubjects = legacy.subjects.map(s => ({
+                            id: s.id,
+                            name: s.name,
+                            color: s.color
+                        }));
+                        const todayTasks = {};
+                        legacy.subjects.forEach(s => {
+                            todayTasks[s.id] = Array.isArray(s.tasks) ? s.tasks : [];
+                        });
+                        return {
+                            activeSubjectId: legacy.activeSubjectId || migratedSubjects[0].id,
+                            subjects: migratedSubjects,
+                            tasksByDate: { [today]: todayTasks }
+                        };
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load state from localStorage:', e);
+            }
+
+            // Fresh initialization with sample routine for today
+            return {
+                activeSubjectId: 'subj-physics',
+                subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+                tasksByDate: {
+                    [today]: createSampleTasksMap()
+                }
+            };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        function getTasksForDateAndSubject(dateStr, subjectId) {
+            if (!appState.tasksByDate[dateStr]) {
+                appState.tasksByDate[dateStr] = {};
+            }
+            if (!Array.isArray(appState.tasksByDate[dateStr][subjectId])) {
+                appState.tasksByDate[dateStr][subjectId] = [];
+            }
+            return appState.tasksByDate[dateStr][subjectId];
+        }
+
+        function getDayCompletionStatus(dateStr) {
+            const dayData = appState.tasksByDate[dateStr];
+            if (!dayData) return { status: 'empty', total: 0, completed: 0 };
+
+            let total = 0;
+            let completed = 0;
+            appState.subjects.forEach(subj => {
+                const tasks = dayData[subj.id] || [];
+                total += tasks.length;
+                completed += tasks.filter(t => t.completed).length;
+            });
+
+            if (total === 0) return { status: 'empty', total: 0, completed: 0 };
+            if (completed === total) return { status: 'green', total, completed };
+            if (completed > 0) return { status: 'yellow', total, completed };
+            return { status: 'red', total, completed };
+        }
+
+        function displaySelectedDate() {
+            const dateEl = document.getElementById('current-date-text');
+            const todayBadge = document.getElementById('date-status-badge');
+            const jumpTodayBtn = document.getElementById('jump-today-btn');
+
+            const dateObj = parseDateKey(selectedDate);
+            const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            dateEl.textContent = dateObj.toLocaleDateString('en-IN', options);
+
+            const isToday = selectedDate === getTodayStr();
+            if (isToday) {
+                todayBadge.classList.remove('hidden');
+                jumpTodayBtn.classList.add('hidden');
+            } else {
+                todayBadge.classList.add('hidden');
+                jumpTodayBtn.classList.remove('hidden');
+            }
+        }
+
+        // ==========================================
+        // 4. RENDERING LOGIC
+        // ==========================================
+        function renderAll() {
+            if (!appState.subjects.some(s => s.id === appState.activeSubjectId)) {
+                appState.activeSubjectId = appState.subjects[0]?.id || null;
+            }
+
+            displaySelectedDate();
+            renderTabs();
+            renderActiveSubject();
+            renderOverallProgress();
+            saveState();
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('subject-tabs-container');
+            container.innerHTML = '';
+
+            appState.subjects.forEach(subject => {
+                const isActive = subject.id === appState.activeSubjectId;
+                const theme = SUBJECT_THEMES[subject.color] || SUBJECT_THEMES.indigo;
+                const tasks = getTasksForDateAndSubject(selectedDate, subject.id);
+                const completedCount = tasks.filter(t => t.completed).length;
+                const totalCount = tasks.length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => switchSubject(subject.id);
+                btn.className = `group shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                    isActive
+                        ? theme.tabActive
+                        : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="w-2 h-2 rounded-full ${isActive ? 'bg-white' : theme.dot}"></span>
+                    <span>${escapeHTML(subject.name)}</span>
+                    <span class="text-xs px-1.5 py-0.5 rounded-md font-medium ${
+                        isActive
+                            ? 'bg-white/20 text-white'
+                            : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200/70'
+                    }">${completedCount}/${totalCount}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function renderActiveSubject() {
+            const subject = appState.subjects.find(s => s.id === appState.activeSubjectId);
+            if (!subject) return;
+
+            const theme = SUBJECT_THEMES[subject.color] || SUBJECT_THEMES.indigo;
+            const tasks = getTasksForDateAndSubject(selectedDate, subject.id);
+
+            // Update Banner & Theme Accents
+            const banner = document.getElementById('subject-banner');
+            banner.className = `p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r ${theme.banner}`;
+
+            document.getElementById('subject-dot').className = `w-3.5 h-3.5 rounded-full ${theme.dot} shadow-xs`;
+            document.getElementById('active-subject-title').textContent = subject.name;
+
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            const badge = document.getElementById('subject-badge');
+            badge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${theme.badge}`;
+            badge.textContent = `${completed}/${total} done`;
+
+            const progressText = document.getElementById('subject-progress-text');
+            progressText.className = `${theme.text} font-bold`;
+            progressText.textContent = `${pct}%`;
+
+            const progressBar = document.getElementById('subject-progress-bar');
+            progressBar.className = `${theme.bar} h-2.5 rounded-full transition-all duration-500 ease-out`;
+            progressBar.style.width = `${pct}%`;
+
+            // Update Add Button Theme
+            const addBtn = document.getElementById('add-task-submit-btn');
+            addBtn.className = `flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl ${theme.btn} active:scale-95 text-white text-sm font-semibold shadow-xs transition-all cursor-pointer`;
+
+            // Hide delete tab button if only 1 subject remains
+            const deleteTabBtn = document.getElementById('delete-subject-btn');
+            if (appState.subjects.length <= 1) {
+                deleteTabBtn.classList.add('hidden');
+            } else {
+                deleteTabBtn.classList.remove('hidden');
+            }
+
+            // Render Tasks
+            const taskList = document.getElementById('task-list');
+            const emptyState = document.getElementById('empty-state');
+            taskList.innerHTML = '';
+
+            if (total === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                tasks.forEach(task => {
+                    const li = createTaskElement(task, theme);
+                    taskList.appendChild(li);
+                });
+            }
+        }
+
+        function createTaskElement(task, theme) {
+            const li = document.createElement('li');
+            li.className = `group flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all ${
+                task.completed
+                    ? 'bg-slate-50/80 border-slate-200/70'
+                    : 'bg-white border-slate-200 hover:border-slate-300 shadow-2xs'
+            }`;
+
+            // If this specific task is currently in Edit Mode
+            if (editingTaskId === task.id) {
+                li.innerHTML = `
+                    <form onsubmit="saveEditedTask(event, '${task.id}')" class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <input
+                            type="text"
+                            id="edit-input-${task.id}"
+                            value="${escapeHTML(task.text)}"
+                            class="flex-1 px-3 py-1.5 rounded-lg border border-indigo-400 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            required
+                        >
+                        <div class="flex items-center gap-2">
+                            <select id="edit-tag-${task.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 bg-white">
+                                ${Object.keys(TAG_STYLES).map(tag => `
+                                    <option value="${tag}" ${task.tag === tag ? 'selected' : ''}>${tag}</option>
+                                `).join('')}
+                            </select>
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">Save</button>
+                            <button type="button" onclick="cancelEditTask()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium transition-colors">Cancel</button>
+                        </div>
+                    </form>
+                `;
+                // Focus input right after render
+                setTimeout(() => {
+                    const input = document.getElementById(`edit-input-${task.id}`);
+                    if (input) {
+                        input.focus();
+                        input.setSelectionRange(input.value.length, input.value.length);
+                    }
+                }, 10);
+                return li;
+            }
+
+            const tagStyle = TAG_STYLES[task.tag] || TAG_STYLES['NCERT'];
+
+            li.innerHTML = `
+                <div class="flex items-start sm:items-center gap-3.5 flex-1 min-w-0 cursor-pointer" onclick="toggleTask('${task.id}')">
+                    <button
+                        type="button"
+                        aria-label="${task.completed ? 'Mark as incomplete' : 'Mark as complete'}"
+                        class="checkbox-pop mt-0.5 sm:mt-0 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                            task.completed
+                                ? `${theme.bar} border-transparent text-white`
+                                : 'bg-white border-slate-300 group-hover:border-slate-400'
+                        }"
+                    >
+                        ${task.completed ? '<i class="ph-bold ph-check text-xs"></i>' : ''}
+                    </button>
+                    <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+                        <span class="task-text text-sm sm:text-[15px] font-medium break-words ${task.completed ? 'task-completed' : 'text-slate-800'}">
+                            ${escapeHTML(task.text)}
+                        </span>
+                        ${task.tag ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${tagStyle} shrink-0">${escapeHTML(task.tag)}</span>` : ''}
+                    </div>
+                </div>
+
+                <!-- Edit & Delete Controls -->
+                <div class="flex items-center gap-1 shrink-0 sm:opacity-70 group-hover:opacity-100 transition-opacity">
+                    <button
+                        type="button"
+                        onclick="startEditTask('${task.id}')"
+                        title="Edit task"
+                        class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                    >
+                        <i class="ph ph-pencil-simple text-base"></i>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="deleteTask('${task.id}')"
+                        title="Delete task"
+                        class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                    >
+                        <i class="ph ph-trash text-base"></i>
+                    </button>
+                </div>
+            `;
+
+            return li;
+        }
+
+        function renderOverallProgress() {
+            let totalTasks = 0;
+            let completedTasks = 0;
+
+            appState.subjects.forEach(subj => {
+                const tasks = getTasksForDateAndSubject(selectedDate, subj.id);
+                totalTasks += tasks.length;
+                completedTasks += tasks.filter(t => t.completed).length;
+            });
+
+            const pct = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+            document.getElementById('overall-stats').textContent = `${completedTasks}/${totalTasks} (${pct}%)`;
+            document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+        }
+
+        // ==========================================
+        // 5. TASK CRUD & CONTINUITY ACTIONS
+        // ==========================================
+        function handleAddTask(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-task-input');
+            const tagSelect = document.getElementById('new-task-tag');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const tasks = getTasksForDateAndSubject(selectedDate, appState.activeSubjectId);
+            tasks.push({
+                id: 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                text: text,
+                tag: tagSelect.value,
+                completed: false
+            });
+
+            input.value = '';
+            editingTaskId = null;
+            renderAll();
+            showToast('Task added!');
+        }
+
+        function toggleTask(taskId) {
+            if (editingTaskId === taskId) return;
+            const tasks = getTasksForDateAndSubject(selectedDate, appState.activeSubjectId);
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                renderAll();
+            }
+        }
+
+        function startEditTask(taskId) {
+            editingTaskId = taskId;
+            renderActiveSubject();
+        }
+
+        function cancelEditTask() {
+            editingTaskId = null;
+            renderActiveSubject();
+        }
+
+        function saveEditedTask(event, taskId) {
+            event.preventDefault();
+            const input = document.getElementById(`edit-input-${taskId}`);
+            const tagSelect = document.getElementById(`edit-tag-${taskId}`);
+            const newText = input.value.trim();
+
+            if (!newText) return;
+
+            const tasks = getTasksForDateAndSubject(selectedDate, appState.activeSubjectId);
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.text = newText;
+                task.tag = tagSelect.value;
+            }
+
+            editingTaskId = null;
+            renderAll();
+            showToast('Task updated');
+        }
+
+        function deleteTask(taskId) {
+            const tasks = getTasksForDateAndSubject(selectedDate, appState.activeSubjectId);
+            appState.tasksByDate[selectedDate][appState.activeSubjectId] = tasks.filter(t => t.id !== taskId);
+            if (editingTaskId === taskId) editingTaskId = null;
+            renderAll();
+            showToast('Task removed');
+        }
+
+        function resetSubjectTicks() {
+            const subject = appState.subjects.find(s => s.id === appState.activeSubjectId);
+            if (!subject) return;
+            const tasks = getTasksForDateAndSubject(selectedDate, subject.id);
+            if (tasks.length === 0) return;
+
+            const hasCompleted = tasks.some(t => t.completed);
+            if (!hasCompleted) {
+                showToast('All tasks are already unchecked');
+                return;
+            }
+
+            tasks.forEach(t => t.completed = false);
+            renderAll();
+            showToast(`Reset ticks for ${subject.name}`);
+        }
+
+        function clearCompletedTasks() {
+            const subject = appState.subjects.find(s => s.id === appState.activeSubjectId);
+            if (!subject) return;
+            const tasks = getTasksForDateAndSubject(selectedDate, subject.id);
+
+            const completedCount = tasks.filter(t => t.completed).length;
+            if (completedCount === 0) {
+                showToast('No completed tasks to clear');
+                return;
+            }
+
+            openConfirmModal(
+                'Clear Completed Tasks?',
+                `Remove ${completedCount} completed task${completedCount > 1 ? 's' : ''} from ${subject.name}?`,
+                () => {
+                    appState.tasksByDate[selectedDate][subject.id] = tasks.filter(t => !t.completed);
+                    renderAll();
+                    showToast('Cleared completed tasks');
+                }
+            );
+        }
+
+        function copyYesterdayTasks() {
+            const current = parseDateKey(selectedDate);
+            current.setDate(current.getDate() - 1);
+            const prevDateStr = formatDateKey(current.getFullYear(), current.getMonth(), current.getDate());
+            const prevDayData = appState.tasksByDate[prevDateStr];
+
+            if (!prevDayData) {
+                showToast('No tasks found on the previous day');
+                return;
+            }
+
+            let copiedCount = 0;
+            if (!appState.tasksByDate[selectedDate]) {
+                appState.tasksByDate[selectedDate] = {};
+            }
+
+            appState.subjects.forEach(subj => {
+                const prevTasks = prevDayData[subj.id] || [];
+                if (prevTasks.length > 0) {
+                    const existing = getTasksForDateAndSubject(selectedDate, subj.id);
+                    prevTasks.forEach(t => {
+                        existing.push({
+                            id: 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                            text: t.text,
+                            tag: t.tag,
+                            completed: false
+                        });
+                        copiedCount++;
+                    });
+                }
+            });
+
+            if (copiedCount === 0) {
+                showToast('Previous day had no tasks to copy');
+                return;
+            }
+
+            renderAll();
+            showToast(`Copied ${copiedCount} task${copiedCount > 1 ? 's' : ''} from yesterday!`);
+        }
+
+        function loadSampleRoutineForDate() {
+            const sample = createSampleTasksMap();
+            if (!appState.tasksByDate[selectedDate]) {
+                appState.tasksByDate[selectedDate] = {};
+            }
+            appState.subjects.forEach(subj => {
+                const existing = getTasksForDateAndSubject(selectedDate, subj.id);
+                const defaults = sample[subj.id] || [];
+                defaults.forEach(item => {
+                    existing.push({ ...item, completed: false });
+                });
+            });
+            renderAll();
+            showToast('Loaded default PCM routine!');
+        }
+
+        // ==========================================
+        // 6. DATE & FULL-YEAR CALENDAR CONTROLS
+        // ==========================================
+        function changeSelectedDate(offsetDays) {
+            const d = parseDateKey(selectedDate);
+            d.setDate(d.getDate() + offsetDays);
+            selectedDate = formatDateKey(d.getFullYear(), d.getMonth(), d.getDate());
+            calendarViewYear = d.getFullYear();
+            editingTaskId = null;
+            renderAll();
+        }
+
+        function jumpToToday() {
+            selectedDate = getTodayStr();
+            calendarViewYear = parseDateKey(selectedDate).getFullYear();
+            editingTaskId = null;
+            renderAll();
+        }
+
+        function selectDateFromCalendar(dateStr) {
+            selectedDate = dateStr;
+            editingTaskId = null;
+            closeYearCalendarModal();
+            renderAll();
+        }
+
+        function openYearCalendarModal() {
+            calendarViewYear = parseDateKey(selectedDate).getFullYear();
+            renderYearCalendar();
+            const modal = document.getElementById('year-calendar-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeYearCalendarModal() {
+            const modal = document.getElementById('year-calendar-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function changeCalendarYear(delta) {
+            calendarViewYear += delta;
+            renderYearCalendar();
+        }
+
+        function renderYearCalendar() {
+            document.getElementById('calendar-year-label').textContent = calendarViewYear;
+            const grid = document.getElementById('year-calendar-grid');
+            grid.innerHTML = '';
+
+            const monthNames = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+            const weekDays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            const todayStr = getTodayStr();
+
+            let greenDays = 0;
+            let yellowDays = 0;
+            let redDays = 0;
+
+            for (let m = 0; m < 12; m++) {
+                const monthCard = document.createElement('div');
+                monthCard.className = 'bg-white rounded-xl border border-slate-200/90 p-3 shadow-2xs';
+
+                const firstDayOfWeek = new Date(calendarViewYear, m, 1).getDay();
+                const daysInMonth = new Date(calendarViewYear, m + 1, 0).getDate();
+
+                let daysHTML = '';
+                // Empty leading cells
+                for (let blank = 0; blank < firstDayOfWeek; blank++) {
+                    daysHTML += `<div class="h-7"></div>`;
+                }
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateStr = formatDateKey(calendarViewYear, m, day);
+                    const { status, total, completed } = getDayCompletionStatus(dateStr);
+
+                    if (status === 'green') greenDays++;
+                    else if (status === 'yellow') yellowDays++;
+                    else if (status === 'red') redDays++;
+
+                    let tileClasses = 'bg-slate-50 text-slate-600 hover:bg-slate-200/80';
+                    let tooltip = `${dateStr}: No tasks`;
+
+                    if (status === 'green') {
+                        tileClasses = 'bg-emerald-500 text-white font-bold hover:bg-emerald-600 shadow-2xs';
+                        tooltip = `${dateStr}: All ${total} tasks completed!`;
+                    } else if (status === 'yellow') {
+                        tileClasses = 'bg-amber-400 text-slate-900 font-bold hover:bg-amber-500 shadow-2xs';
+                        tooltip = `${dateStr}: ${completed}/${total} tasks completed (Pending)`;
+                    } else if (status === 'red') {
+                        tileClasses = 'bg-rose-500 text-white font-bold hover:bg-rose-600 shadow-2xs';
+                        tooltip = `${dateStr}: 0/${total} tasks completed`;
+                    }
+
+                    const isSelected = dateStr === selectedDate;
+                    const isToday = dateStr === todayStr;
+                    const ringClasses = isSelected
+                        ? 'ring-2 ring-offset-1 ring-indigo-600 scale-105 z-10'
+                        : isToday
+                            ? 'ring-2 ring-indigo-400/70'
+                            : '';
+
+                    daysHTML += `
+                        <button
+                            type="button"
+                            onclick="selectDateFromCalendar('${dateStr}')"
+                            title="${tooltip}"
+                            class="h-7 w-full rounded-md text-[11px] flex items-center justify-center transition-all cursor-pointer ${tileClasses} ${ringClasses}"
+                        >
+                            ${day}
+                        </button>
+                    `;
+                }
+
+                monthCard.innerHTML = `
+                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-800">${monthNames[m]}</h4>
+                        <span class="text-[10px] font-medium text-slate-400">${calendarViewYear}</span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center mb-1">
+                        ${weekDays.map(w => `<span class="text-[10px] font-semibold text-slate-400">${w}</span>`).join('')}
+                    </div>
+                    <div class="grid grid-cols-7 gap-1">
+                        ${daysHTML}
+                    </div>
+                `;
+                grid.appendChild(monthCard);
+            }
+
+            document.getElementById('yearly-summary-stats').textContent =
+                `${greenDays} Green • ${yellowDays} Yellow • ${redDays} Red`;
+        }
+
+        // ==========================================
+        // 7. SUBJECT TAB MANAGEMENT
+        // ==========================================
+        function switchSubject(subjectId) {
+            editingTaskId = null;
+            appState.activeSubjectId = subjectId;
+            renderAll();
+        }
+
+        function openAddSubjectModal() {
+            const modal = document.getElementById('add-subject-modal');
+            const input = document.getElementById('subject-name-input');
+            input.value = '';
+            renderColorPicker();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeAddSubjectModal() {
+            const modal = document.getElementById('add-subject-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderColorPicker() {
+            const container = document.getElementById('color-picker-options');
+            container.innerHTML = '';
+
+            Object.entries(SUBJECT_THEMES).forEach(([key, theme]) => {
+                const isSelected = selectedNewColor === key;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => {
+                    selectedNewColor = key;
+                    renderColorPicker();
+                };
+                btn.className = `w-8 h-8 rounded-full ${theme.dot} flex items-center justify-center text-white transition-transform cursor-pointer ${
+                    isSelected ? 'ring-2 ring-offset-2 ring-slate-800 scale-110' : 'opacity-80 hover:opacity-100'
+                }`;
+                btn.title = theme.name;
+                btn.innerHTML = isSelected ? '<i class="ph-bold ph-check text-sm"></i>' : '';
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAddSubject(event) {
+            event.preventDefault();
+            const input = document.getElementById('subject-name-input');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const newId = 'subj-' + Date.now();
+            appState.subjects.push({
+                id: newId,
+                name: name,
+                color: selectedNewColor
+            });
+
+            appState.activeSubjectId = newId;
+            editingTaskId = null;
+            closeAddSubjectModal();
+            renderAll();
+            showToast(`Added ${name} tab!`);
+        }
+
+        function promptDeleteSubject() {
+            if (appState.subjects.length <= 1) {
+                showToast('You must keep at least one subject');
+                return;
+            }
+
+            const subject = appState.subjects.find(s => s.id === appState.activeSubjectId);
+            if (!subject) return;
+
+            openConfirmModal(
+                `Delete "${subject.name}"?`,
+                `This will permanently delete the ${subject.name} tab and all its tasks across every date.`,
+                () => {
+                    appState.subjects = appState.subjects.filter(s => s.id !== subject.id);
+                    Object.keys(appState.tasksByDate).forEach(dateKey => {
+                        if (appState.tasksByDate[dateKey]) {
+                            delete appState.tasksByDate[dateKey][subject.id];
+                        }
+                    });
+                    appState.activeSubjectId = appState.subjects[0].id;
+                    editingTaskId = null;
+                    renderAll();
+                    showToast(`Deleted ${subject.name}`);
+                }
+            );
+        }
+
+        // ==========================================
+        // 8. MODALS, TOAST & UTILITIES
+        // ==========================================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmCallback = onConfirm;
+
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmCallback = null;
+        }
+
+        document.getElementById('confirm-action-btn').addEventListener('click', () => {
+            if (typeof pendingConfirmCallback === 'function') {
+                pendingConfirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        // Close modals on backdrop click or Escape key
+        document.getElementById('add-subject-modal').addEventListener('click', closeAddSubjectModal);
+        document.getElementById('confirm-modal').addEventListener('click', closeConfirmModal);
+        document.getElementById('year-calendar-modal').addEventListener('click', closeYearCalendarModal);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAddSubjectModal();
+                closeConfirmModal();
+                closeYearCalendarModal();
+                if (editingTaskId) cancelEditTask();
+            }
+        });
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2400);
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>
